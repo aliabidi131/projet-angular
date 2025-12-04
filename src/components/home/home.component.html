@@ -1,0 +1,80 @@
+<div class="home-container">
+  <div class="header">
+    <div class="header-content">
+      <div class="header-image-wrapper">
+        <svg class="header-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="45" fill="#667eea" opacity="0.1"/>
+          <text x="50" y="60" font-size="40" text-anchor="middle" fill="#667eea">💱</text>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>Currency Exchange</h1>
+        <p>Convert currencies instantly</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="converter-section">
+      <h2>Converter</h2>
+      <form [formGroup]="conversionForm" (ngSubmit)="convertCurrency()">
+        <div class="form-group">
+          <label>Amount</label>
+          <input type="number" formControlName="amount" placeholder="Enter amount">
+        </div>
+
+        <div class="currency-section">
+          <div class="form-group">
+            <label>From</label>
+            <select formControlName="fromCurrency" (change)="onBaseCurrencyChange()">
+              <option *ngFor="let currency of currencies" [value]="currency.code">
+                {{ currency.code }} - {{ currency.name }}
+              </option>
+            </select>
+          </div>
+
+          <button type="button" class="swap-btn" (click)="swapCurrencies()">⇄</button>
+
+          <div class="form-group">
+            <label>To</label>
+            <select formControlName="toCurrency">
+              <option *ngFor="let currency of currencies" [value]="currency.code">
+                {{ currency.code }} - {{ currency.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="convert-btn" [disabled]="conversionForm.invalid || loading">
+          {{ loading ? 'Converting...' : 'Convert' }}
+        </button>
+      </form>
+
+      <div *ngIf="conversionResult" class="result">
+        <p><strong>{{ conversionResult.amount | number:'1.2-2' }} {{ conversionResult.fromCurrency }}</strong> = 
+           <strong>{{ conversionResult.convertedAmount | number:'1.2-2' }} {{ conversionResult.toCurrency }}</strong></p>
+        <p class="rate">Rate: 1 {{ conversionResult.fromCurrency }} = {{ conversionResult.rate | number:'1.4-4' }} {{ conversionResult.toCurrency }}</p>
+      </div>
+    </div>
+
+    <div class="rates-section">
+      <h2>Exchange Rates</h2>
+      <p class="subtitle">Based on <strong>{{ conversionForm.get('fromCurrency')?.value }}</strong></p>
+      
+      <div *ngIf="loading" class="loading">Loading rates...</div>
+      
+      <div *ngIf="!loading && getTopRates().length > 0" class="rates-list">
+        <div *ngFor="let rate of getTopRates()" class="rate-item">
+          <span class="currency-code">{{ rate.currency }}</span>
+          <span class="rate-value">{{ rate.rate | number:'1.4-4' }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && exchangeRates && getTopRates().length === 0" class="no-data">
+        No rates available
+      </div>
+
+      <p *ngIf="exchangeRates" class="footer">Last updated: {{ exchangeRates.date || 'N/A' }}</p>
+    </div>
+  </div>
+</div>
